@@ -6,16 +6,45 @@
 
 | Question | Answer |
 |---|---|
-| Custom firmware on the Roku TV? | **No.** Model not given, so assumed locked. Roku uses signed boot chains, and no current public method exists to replace Roku OS. Even if one did, a self-built OS would not have certified Widevine DRM, so HBO Max / Crunchyroll / etc. would not play in HD (or at all). |
+| Your TVs (confirmed 2026-11-30) | **Bedroom:** Element E4AA50R, a 2020 50" 4K Roku TV on Roku OS 16.0. Locked, so it needs a stick. **Living room:** a TV with Google TV built in, Android TV 12. NorthEast installs on it directly, no stick needed (see §0). |
+| Custom firmware on the Roku TV? | **No.** Roku uses signed boot chains, and no current public method exists to replace Roku OS. Even if one did, a self-built OS would not have certified Widevine DRM, so HBO Max / Crunchyroll / etc. would not play in HD (or at all). |
 | "Create the OS itself" for all my TVs? | **Not the right target.** What's buildable and useful is a **launcher** (the home-screen app) for Android TV / Google TV. A custom OS (AOSP image) can't get Google certification or Widevine L1, so the streaming apps you listed would break. The launcher runs on any Android TV / Google TV stick or box, and on TVs that ship with Google TV built in (Sony, TCL, Hisense, Philips…). It cannot run on Roku OS, Samsung Tizen or LG webOS. Those TVs get a stick on HDMI. |
 | Can a custom launcher fully replace the Google TV home screen in late 2026? | **Yes, but it takes two jobs and it's fragile.** (1) Make our app the resolved HOME activity, and (2) intercept the remote's Home key with a small accessibility service, because Google TV wires that button to its own launcher. Google TV updates have broken this for some users this year. Plan accordingly (see §3). |
 | Recommended hardware | **Onn 4K Pro (2026)** (best value), **Google TV Streamer** (fastest Google TV), **NVIDIA Shield TV Pro** (most launcher-friendly, but expensive and old). Details in §4. |
 
 ---
 
+## 0. Your TVs
+
+| | Bedroom | Living room |
+|---|---|---|
+| Make / model | Element **E4AA50R** (2020, 50", 4K, 3 HDMI, 2 USB) | Shows as "SmartTV 4K" (brand not shown in About) |
+| Software | Roku OS 16.0, Roku hardware ID 7814X | Google TV, **Android TV 12** (API 31), build STT2.230929.001, security patch 2026-09-05 |
+| Can NorthEast run on it? | **No.** Roku OS is locked (§1). Add a Google TV stick on HDMI. | **Yes, directly.** It's above our minimum (Android 9) and has Google TV's stock launcher (`launcherx`). |
+| Plan | Onn 4K Pro (§4) on an HDMI port; TV set to power on to that input | Install NorthEast; use **level 2** (Home-button takeover) only |
+
+Notes for the living room TV:
+
+- **Android 12 has no "restricted settings".** That block arrived in Android 13. So the NorthEast Home
+  button switch in **Settings → System → Accessibility** should be switchable right on the TV, without
+  a computer. `tools/device.sh make-default` works too.
+- **Don't turn off the stock launcher on this one** (DEFAULT_LAUNCHER.md step 4). On TVs with Google
+  TV built in, the stock launcher can also handle input switching and live TV. The script won't stop
+  you, so it's your call. Level 2 already gives an ad-free home screen without that risk.
+- This is the best place for the **first real-device test** of the Home-button service, before buying
+  a stick.
+
+Notes for the bedroom TV:
+
+- Its About page showed **"Not connected"**: the Roku TV isn't on the internet. That's fine, and good
+  for privacy. A Roku TV that's offline can't run ACR (screen-content tracking) or show Roku's own ads.
+  The stick brings its own Wi-Fi, so the TV can stay offline.
+- Power-on input: **Settings → System → Power → Power on → HDMI x** (the stick's port).
+- CEC: **Settings → System → Control other devices (CEC)**. Both appear in that System menu.
+
 ## 1. The Roku TV
 
-**Model number:** not provided → treated as *unknown, locked firmware*.
+**Model:** Element E4AA50R (Roku OS 16.0). Roku TVs don't allow custom firmware. Confirmed below.
 
 - Roku devices have long used a signed secure-boot chain and a hardened kernel. The only public secure-boot break (GTVHacker, 2013) relied on per-box keys present on one old Broadcom chipset and has no bearing on current Roku TVs.
 - Even a hypothetical custom OS would fail the real goal: Netflix-class apps (HBO Max, Crunchyroll, Spotify's video features, YouTube in HD) require a Google-certified device with hardware-backed Widevine. An unofficial OS image doesn't get that.
@@ -111,6 +140,7 @@ All three run YouTube, Crunchyroll, Spotify and HBO Max from the Play Store.
 - 9to5Google — Shield TV Pro price hike (Oct 2, 2026) — https://9to5google.com/2026/10/02/nvidia-shield-tv-pro-price-hike/
 - Wccftech — standard Shield discontinued — https://wccftech.com/nvidia-axes-standard-shield-tv-hikes-shield-tv-pro-to-299-blaming-rising-dram-costs/
 - r/Projectivy_Launcher — remote buttons not working on Onn 4K Pro — https://redlib.hackliberty.org/r/Projectivy_Launcher/comments/1lc7ywr/some_buttons_dont_work/my726yf/?context=3
+- TakeSpec — Element E4AA50R specifications — https://takespec.com/tv/element-e4aa50r
 - GTVHacker — *Breaking Secure-Boot on the Roku* (2013) — https://blog.gtvhacker.com/2013/12/
 - Roku Community / Philips — Roku TV Power-on input setting — https://community.roku.com/t5/Roku-setup/TCL-75-quot-ROKU-TV-WITH-ROKU-STREAM-BAR-PRO/td-p/840688 , https://www.usa.philips.com/c-f/XC000020535/how-do-i-have-my-philips-roku-tv-always-turn-on-to-the-input-of-my-choice
 - AFTVnews — Fire TV launcher workarounds being broken — https://www.aftvnews.com/?p=42631
