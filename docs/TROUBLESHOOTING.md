@@ -34,6 +34,11 @@ and app order. If the stock launcher is turned off, run `tools/device.sh restore
 4. Still nothing? Some Google TV builds stopped third-party launchers from owning Home in 2026. The
    remaining no-root option is step 4 of [DEFAULT_LAUNCHER.md](DEFAULT_LAUNCHER.md) (turn off the stock
    launcher). Developer logs: `adb logcat -s NorthEastHome` prints a line each time the service handles Home.
+   Debug builds also log every key the service receives (name, keycode, scan code, input device).
+5. To see what the remote itself sends, run `tools/mac/check-home-button.command`, or by hand:
+   `adb shell getevent -lt`, press Home, then Ctrl-C. Compare that with `adb logcat -s NorthEastHome WindowManager`.
+   A key that appears in `getevent` and as `interceptKeyTq` but never reaches NorthEastHome is being
+   handled by the system before accessibility services see it.
 
 **The accessibility switch for NorthEast is greyed out on the TV**
 That's Android's "restricted setting" for sideloaded apps. Use `tools/device.sh make-default`, which

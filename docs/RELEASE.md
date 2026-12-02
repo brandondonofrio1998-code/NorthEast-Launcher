@@ -68,6 +68,21 @@ Then follow [DEFAULT_LAUNCHER.md](DEFAULT_LAUNCHER.md) to make it the home scree
 `INSTALL_FAILED_UPDATE_INCOMPATIBLE` means the APK was signed with a different key than the installed
 copy. See [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
 
+## Measuring speed without your key: the `profile` build
+
+`./gradlew assembleProfile` makes a build with the same optimizations as release (R8, resource
+shrinking, not debuggable). It is signed with the local debug key and installs as
+`com.northeast.launcher.profile`, alongside any other copy. It's meant only for timing on a real TV:
+
+```bash
+adb install -r app/build/outputs/apk/profile/app-profile.apk
+adb shell am start -W -n com.northeast.launcher.profile/com.northeast.launcher.MainActivity   # TotalTime
+adb shell dumpsys gfxinfo com.northeast.launcher.profile                                      # frame stats
+adb uninstall com.northeast.launcher.profile
+```
+
+Debug builds are several times slower (about 3.1 s against 0.8 s cold start on the living room TV), so don't judge speed from them.
+
 ## What CI does
 
 GitHub Actions never sees your key. On every push it:

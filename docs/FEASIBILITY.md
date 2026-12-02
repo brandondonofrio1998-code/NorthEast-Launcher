@@ -31,8 +31,13 @@ Notes for the living room TV:
 - **Don't turn off the stock launcher on this one** (DEFAULT_LAUNCHER.md step 4). On TVs with Google
   TV built in, the stock launcher can also handle input switching and live TV. The script won't stop
   you, so it's your call. Level 2 already gives an ad-free home screen without that risk.
-- This is the best place for the **first real-device test** of the Home-button service, before buying
-  a stick.
+- **Tested on the real TV (2026-12-01): the Home-button takeover works.** Details are below.
+  - Hardware: Hisense board `lushan` (MediaTek MT5896, about 1.8 GB RAM).
+  - Remote: the "SmartRC" Bluetooth remote. Its Home button sends `KEY_HOMEPAGE`, scan code `0x000c0223`, which Android reads as `KEYCODE_HOME`.
+  - What happened: the service received both Home presses and opened NorthEast. Google TV never got them; the system log has no `interceptKeyTi` line for keycode 3.
+  - Release build speed: cold start 0.73–0.86 s. While moving along the row, frames took 22 ms at the median and 38 ms at p90, with 5.5% janky.
+  - Debug build speed, for comparison: about 3.1 s cold start and 40 ms median frames.
+  - Logging quirk: this TV drops `Log.d` lines, so diagnostics log at info level.
 
 Notes for the bedroom TV:
 

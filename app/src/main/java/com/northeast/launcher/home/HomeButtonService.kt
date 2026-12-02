@@ -35,7 +35,8 @@ class HomeButtonService : AccessibilityService() {
 
     override fun onKeyEvent(event: KeyEvent): Boolean {
         if (verbose) {
-            Log.d(
+            // Info level: some TVs (the Hisense Google TV, for one) drop Log.d output entirely.
+            Log.i(
                 TAG,
                 "key ${KeyLog.nameOf(event.keyCode)} code=${event.keyCode} scan=${event.scanCode} " +
                     "action=${event.action} repeat=${event.repeatCount} source=${event.source} device=${event.deviceId}",
