@@ -38,6 +38,11 @@ Notes for the living room TV:
   - Release build speed: cold start 0.73–0.86 s. While moving along the row, frames took 22 ms at the median and 38 ms at p90, with 5.5% janky.
   - Debug build speed, for comparison: about 3.1 s cold start and 40 ms median frames.
   - Logging quirk: this TV drops `Log.d` lines, so diagnostics log at info level.
+  - **The first failed Home test is explained.** `am force-stop` switches off an app's accessibility
+    service, and the first installer force-stopped NorthEast for its timing runs. Since 0.9.1,
+    NorthEast turns its service back on by itself when it opens.
+  - **Signed release 0.9.1 installed (2026-12-01).** It's signed with the user's own key, and their setup was imported from the
+    test build (32 values, six apps). Cold start 0.75–0.85 s; frames 21 ms median, 42 ms p90 (8.7% janky). About 31 MB of memory (PSS).
 
 Notes for the bedroom TV:
 

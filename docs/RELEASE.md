@@ -68,6 +68,25 @@ Then follow [DEFAULT_LAUNCHER.md](DEFAULT_LAUNCHER.md) to make it the home scree
 `INSTALL_FAILED_UPDATE_INCOMPATIBLE` means the APK was signed with a different key than the installed
 copy. See [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
 
+## Signing without Android Studio (what the living room TV uses)
+
+You don't need the Android SDK on your computer, only Java. `tools/sign-release.sh` does both steps:
+
+```bash
+tools/sign-release.sh new-key ./keys        # once: creates keys/northeast-release.jks + keystore.properties
+tools/sign-release.sh sign app-release-unsigned.apk app-release-0.9.1.apk
+```
+
+- **The key:** `new-key` generates the password on your computer and writes it only into
+  `keystore.properties`; it is never printed.
+- **The two downloads:** the unsigned APK and `apksigner.jar` come from the "Debug APK in log" workflow,
+  or `apksigner.jar` comes from any Android SDK's `build-tools/<version>/lib/`.
+- **The result:** the signed APK is the same as one Gradle signs with the same key. Updates install over it either way.
+
+**Back up `keys/` and `keystore.properties` together**, for example to Proton Drive. Without them,
+an update can't install over the current app. You'd have to uninstall it and set it up again; your
+setup itself can be saved first with `tools/device.sh export-settings`.
+
 ## Measuring speed without your key: the `profile` build
 
 `./gradlew assembleProfile` makes a build with the same optimizations as release (R8, resource

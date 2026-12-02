@@ -49,10 +49,14 @@ case "${1:-}" in
     IN="${2:?unsigned APK}"; OUT="${3:?output APK}"
     [ -f "$PROPS" ] || { echo "!! $PROPS not found. Run: $0 new-key" >&2; exit 1; }
     [ -f "$APKSIGNER" ] || { echo "!! apksigner.jar not found at $APKSIGNER" >&2; exit 1; }
-    NE_PASS=$(prop storePassword) NE_KEYPASS=$(prop keyPassword) \
+    [ -e "$OUT" ] && { echo "!! $OUT already exists; choose a new name (e.g. app-release-<version>.apk)" >&2; exit 1; }
+    # v4 signing is off: it only adds an .idsig file used for incremental installs.
+    if ! LOG=$(NE_PASS=$(prop storePassword) NE_KEYPASS=$(prop keyPassword) \
       java -jar "$APKSIGNER" sign --ks "${KEYSTORE_FILE:-$(prop storeFile)}" --ks-key-alias "$(prop keyAlias)" \
-        --ks-pass env:NE_PASS --key-pass env:NE_KEYPASS --out "$OUT" "$IN" 2>&1 | grep -v "^Picked up" || true
-    [ -s "$OUT" ] || { echo "!! signing failed" >&2; exit 1; }
+        --ks-pass env:NE_PASS --key-pass env:NE_KEYPASS --v4-signing-enabled false --out "$OUT" "$IN" 2>&1); then
+      printf '%s\n' "$LOG" | grep -v "^Picked up" >&2
+      echo "!! signing failed" >&2; exit 1
+    fi
     java -jar "$APKSIGNER" verify --print-certs "$OUT" 2>&1 | grep -v "^Picked up" | grep -E "certificate (DN|SHA-256 digest)" | sort -u
     echo "==> Signed: $OUT"
     ;;
