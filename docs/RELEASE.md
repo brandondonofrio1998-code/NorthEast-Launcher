@@ -63,7 +63,9 @@ Then follow [DEFAULT_LAUNCHER.md](DEFAULT_LAUNCHER.md) to make it the home scree
 ## Updating later
 
 1. Bump `versionCode` (by 1) and `versionName` in `app/build.gradle.kts`.
-2. `./gradlew assembleRelease`, then `adb install -r …/app-release.apk`. Settings and app order are kept.
+2. Either install it yourself (`./gradlew assembleRelease`, then `adb install -r …/app-release.apk`), or
+   publish it so TVs with NorthEast Updater install it automatically ([UPDATES.md](UPDATES.md)).
+   Settings and app order are kept either way.
 
 `INSTALL_FAILED_UPDATE_INCOMPATIBLE` means the APK was signed with a different key than the installed
 copy. See [TROUBLESHOOTING.md](TROUBLESHOOTING.md).

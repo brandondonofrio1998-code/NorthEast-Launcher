@@ -11,6 +11,9 @@ The panel on the right previews the tile style.
 | Color theme | Automatic, Winter, Spring, Summer, Foliage, Stick season | Automatic | Highlight color. Automatic follows the TV's date: frost (Dec–Feb), lilac (Mar–May), leaf green (Jun–Aug), red maple (Sep–Oct), copper oak (Nov). |
 | Tree color | Match highlight, Classic dark green | Match highlight | Pine-ridge colors follow the season, or stay the original dark green. |
 | Scenery | Full pine ridge, Front trees only, None | Full | How much of the tree line is drawn. |
+| Breeze | Off, Occasional gusts, Gentle constant | Occasional gusts | The pine trees sway. Gusts come every 30–60 s and last a few seconds; the screen is completely still in between. The motion stops when an app is open, the screensaver is on, the screen is dimmed, or the TV's animations are off. On the living room TV, gusts average about 2% of one CPU core; constant sway uses about 24%. |
+| Breeze strength | Barely, Gentle, Breezy | Gentle | How far the treetops lean. After you change it, a gust plays about 1 s later so you can see it. |
+| Breeze follows the seasons | On / Off | On | Slow and heavy in winter, calmer in summer, livelier in fall and stick season. |
 | Background | Spruce green, Night forest, Black | Spruce green | Black suits OLED TVs and dark rooms. |
 | Night dimming | Off, 9 PM–6 AM, 10 PM–7 AM, 11 PM–7 AM, Always | Off | Darkens the home screen during those hours. Apps you open aren't affected. |
 | Dimming strength | Light, Medium, Strong | Medium | How dark night dimming gets. |

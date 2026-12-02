@@ -2,6 +2,8 @@
 
 A minimal, fast, ad-free home screen for Android TV / Google TV with a Northeast woodland look.
 Your pinned apps, nothing else: no ads, no recommendations, no "continue watching", no network access.
+Optional automatic updates come from a separate tiny app, NorthEast Updater, the only part that goes online
+([docs/UPDATES.md](docs/UPDATES.md)).
 
 > **Status:** M4 — feature-complete for a first release: home screen, ~40 settings, Home-button
 > takeover, signed release builds, and a reversible setup/undo script. Everything is verified on an
@@ -102,6 +104,9 @@ manual commands are in [docs/DEFAULT_LAUNCHER.md](docs/DEFAULT_LAUNCHER.md). Add
 - The manifest explicitly strips `INTERNET` and `ACCESS_NETWORK_STATE`, and CI fails the build if the
   final APK requests any network permission. The launcher cannot phone home even by accident.
 - No analytics, crash reporting, or third-party SDKs.
+- The optional NorthEast Updater is a separate app and the only one with internet access. Once a day it
+  reads one file from this repo's `updates` branch on GitHub. It installs only newer NorthEast builds that
+  match the published checksum and are signed with the release key. See [docs/UPDATES.md](docs/UPDATES.md).
 - Your pinned apps and settings are stored locally on the device only (`allowBackup="false"`).
 - The settings PIN is stored as a salted SHA-256 hash, never as the digits.
 - The Home-button service declares `canRetrieveWindowContent="false"` and subscribes to no accessibility
@@ -118,13 +123,16 @@ app/src/main/java/com/northeast/launcher/
   ui/                      Compose for TV home screen and app list, woodland theme
   ui/settings/             settings list, arrange, remote test, Home-button setup, PIN pad
 app/src/test/              JUnit tests, run before every commit and in CI
-tools/device.sh            install / make-default / disable-stock / restore / export- & import-settings over ADB
+updater/                   NorthEast Updater: daily signed, silent updates (the only part with internet access)
+tools/device.sh            install / make-default / disable-stock / restore / export- & import-settings /
+                           install-updater / updater-status / updater-check, over ADB
 tools/sign-release.sh      make a signing key and sign a release APK without the Android SDK
+tools/publish-release.sh   publish signed APKs + the update list to the `updates` branch
 tools/mac/                 one-command Terminal scripts used on the real TV
 tools/gen_pine_ridge.py    regenerates the backdrop art (see ASSETS.md)
 tools/ci/ui-smoke.sh       the emulator walkthrough CI runs
 keystore.properties.template   copy to keystore.properties for signed releases (git-ignored)
-docs/                      feasibility, settings, default-launcher guide, release, troubleshooting
+docs/                      feasibility, settings, default-launcher guide, release, updates, troubleshooting
 ```
 
 ## Roadmap

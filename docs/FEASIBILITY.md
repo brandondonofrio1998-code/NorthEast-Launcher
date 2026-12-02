@@ -43,6 +43,16 @@ Notes for the living room TV:
     NorthEast turns its service back on by itself when it opens.
   - **Signed release 0.9.1 installed (2026-12-01).** It's signed with the user's own key, and their setup was imported from the
     test build (32 values, six apps). Cold start 0.75–0.85 s; frames 21 ms median, 42 ms p90 (8.7% janky). About 31 MB of memory (PSS).
+  - **0.10.0 and 0.10.1 installed by NorthEast Updater 1.0.1 (2026-12-02).** No prompt appeared; each
+    install took about 3–4 s. Settings were kept, and the Home-button service stayed on.
+  - **Breeze cost on this TV** (TV kept awake, home screen in front):
+    | Mode | CPU (share of one core) | Frames |
+    |---|---|---|
+    | Off | 0% | none |
+    | Occasional gusts (default) | 1.9% average over 75 s | 172, during one gust, ~1% janky |
+    | Gentle constant | 24% | about 25 fps nonstop, 0 janky |
+
+    When the screensaver came on, no frames were drawn at all.
 
 Notes for the bedroom TV:
 

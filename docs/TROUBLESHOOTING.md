@@ -114,6 +114,22 @@ Turn on HDMI-CEC on both: on the Roku TV, **Settings → System → Control othe
 stick, **Settings → Display & Sound → HDMI-CEC**. Some Roku TVs ignore the power-on input when woken
 over CEC; use **Last used TV input**.
 
+## Breeze and updates
+
+**The trees don't move**
+- Check **Settings → Breeze** isn't Off. With Occasional gusts, the next gust can be up to a minute away;
+  after you change a breeze setting, one plays about 1 s later.
+- The breeze pauses while an app or the screensaver is in front, during night dimming, with Scenery set to
+  None, and when the TV's **Remove animations** (animator scale 0) is on.
+
+**Updates don't arrive**: see the status table in [UPDATES.md](UPDATES.md). Run `tools/device.sh updater-status`.
+- **"No check yet" a day after setup:** Android may not be running the updater's job. Run
+  `adb shell am get-standby-bucket com.northeast.updater`. A result of `50` means "never used", and jobs
+  don't run there. Run `tools/device.sh install-updater <apk>` again, or
+  `adb shell am set-standby-bucket com.northeast.updater active`.
+- **The update list changed but the TV still sees the old one:** GitHub's file servers cache it for up to
+  5 minutes, so wait and check again.
+
 ## Getting the stock setup back
 
 ```bash

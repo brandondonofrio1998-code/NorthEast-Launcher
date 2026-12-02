@@ -26,12 +26,12 @@ cleanup() { git -C "$ROOT" worktree remove --force "$WORK/tree" > /dev/null 2>&1
 trap cleanup EXIT
 
 # A worktree of the updates branch (created on first use, with no history from main).
-git -C "$ROOT" fetch -q origin "$BRANCH" 2>/dev/null || true
-if git -C "$ROOT" rev-parse -q --verify "origin/$BRANCH" > /dev/null; then
-  git -C "$ROOT" worktree add -q -B "$BRANCH" "$WORK/tree" "origin/$BRANCH"
+git -C "$ROOT" fetch -q origin "+refs/heads/$BRANCH:refs/remotes/origin/$BRANCH" 2>/dev/null || true
+if git -C "$ROOT" rev-parse -q --verify "refs/remotes/origin/$BRANCH" > /dev/null; then
+  git -C "$ROOT" worktree add -q -B "$BRANCH" "$WORK/tree" "refs/remotes/origin/$BRANCH"
 else
   git -C "$ROOT" worktree add -q --detach "$WORK/tree"
-  git -C "$WORK/tree" checkout -q --orphan "$BRANCH"
+  git -C "$WORK/tree" checkout -q --orphan "$BRANCH-new"
   git -C "$WORK/tree" rm -rq --cached . > /dev/null 2>&1 || true
 fi
 cd "$WORK/tree"
