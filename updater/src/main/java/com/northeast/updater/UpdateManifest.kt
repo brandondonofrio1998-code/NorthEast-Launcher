@@ -1,12 +1,12 @@
 package com.northeast.updater
 
 /**
- * The release list the updater downloads once a day, published with every GitHub release as
- * `northeast-updates.txt`. Plain text so it's easy to read and to check by eye:
+ * The release list the updater downloads once a day: `northeast-updates.txt` on the repository's
+ * `updates` branch (tools/publish-release.sh). Plain text so it's easy to read and to check by eye:
  *
  *     northeast-updates-v1
  *     # package  versionCode  versionName  sha256-of-apk  download-url
- *     com.northeast.launcher 4 0.10.0 3f2a…(64 hex)… https://github.com/…/releases/download/v0.10.0/NorthEast-0.10.0.apk
+ *     com.northeast.launcher 4 0.10.0 3f2a…(64 hex)… https://raw.githubusercontent.com/…/updates/apk/NorthEast-0.10.0.apk
  *
  * Parsing is strict: anything unexpected rejects the whole file, so a damaged list installs nothing.
  */
@@ -14,8 +14,11 @@ object UpdateManifest {
 
     const val HEADER = "northeast-updates-v1"
 
-    /** Downloads may only come from this repository's GitHub releases. */
-    const val ALLOWED_URL_PREFIX = "https://github.com/brandondonofrio1998-code/NorthEast-Launcher/releases/download/"
+    /** Downloads may only come from this repository: its `updates` branch, or its GitHub releases. */
+    val ALLOWED_URL_PREFIXES = listOf(
+        "https://raw.githubusercontent.com/brandondonofrio1998-code/NorthEast-Launcher/updates/",
+        "https://github.com/brandondonofrio1998-code/NorthEast-Launcher/releases/download/",
+    )
 
     data class Entry(
         val packageName: String,
@@ -44,8 +47,9 @@ object UpdateManifest {
             require(versionCode != null && versionCode > 0) { "bad version code: $code" }
             require(VERSION_NAME.matches(name)) { "bad version name: $name" }
             require(SHA256.matches(sha)) { "bad sha256 for $pkg" }
-            require(url.startsWith(ALLOWED_URL_PREFIX) && URL_TAIL.matches(url.removePrefix(ALLOWED_URL_PREFIX)) && !url.contains("..")) {
-                "download URL isn't a NorthEast GitHub release: $url"
+            val prefix = ALLOWED_URL_PREFIXES.firstOrNull { url.startsWith(it) }
+            require(prefix != null && URL_TAIL.matches(url.removePrefix(prefix)) && !url.contains("..")) {
+                "download URL isn't from the NorthEast repository: $url"
             }
             require(entries.none { it.packageName == pkg }) { "$pkg listed twice" }
             entries += Entry(pkg, versionCode, name, sha, url)

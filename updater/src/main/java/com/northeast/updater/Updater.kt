@@ -122,9 +122,9 @@ class Updater(private val context: Context) {
     companion object {
         const val TAG = "NorthEastUpdater"
 
-        /** Always the newest published release's list. */
+        /** The newest release list, on the repository's `updates` branch. */
         const val MANIFEST_URL =
-            "https://github.com/brandondonofrio1998-code/NorthEast-Launcher/releases/latest/download/northeast-updates.txt"
+            "https://raw.githubusercontent.com/brandondonofrio1998-code/NorthEast-Launcher/updates/northeast-updates.txt"
 
         /** SHA-256 of the NorthEast release signing certificate (created 2026-12-01; see docs/RELEASE.md). */
         const val RELEASE_CERT_SHA256 = "8c5101d39cc943f8fccb84865ec30b4c8fc51d503f86824e7f20ac3b77719a25"
@@ -148,6 +148,7 @@ object Net {
 
     private val ALLOWED_HOSTS = setOf(
         "github.com",
+        "raw.githubusercontent.com",
         "objects.githubusercontent.com",
         "release-assets.githubusercontent.com",
     )

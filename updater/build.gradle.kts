@@ -6,8 +6,8 @@ plugins {
 }
 
 /**
- * NorthEast Updater: the only NorthEast app allowed on the internet. Once a day it checks the GitHub
- * release list, and installs newer NorthEast builds signed with the same key. See docs/UPDATES.md.
+ * NorthEast Updater: the only NorthEast app allowed on the internet. Once a day it checks the
+ * release list on the repo's `updates` branch, and installs newer NorthEast builds signed with the same key. See docs/UPDATES.md.
  * Release builds are unsigned here and signed on your own computer (tools/sign-release.sh).
  */
 android {
@@ -18,8 +18,8 @@ android {
         applicationId = "com.northeast.updater"
         minSdk = 28
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.0.1"
     }
 
     buildTypes {

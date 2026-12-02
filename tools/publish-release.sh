@@ -1,39 +1,67 @@
 #!/usr/bin/env bash
 # Publishes a NorthEast release that TVs with NorthEast Updater install automatically (docs/UPDATES.md).
 #
-#   tools/publish-release.sh <tag> <launcher.apk> <launcher-versionCode> <launcher-versionName> \
-#                                  <updater.apk>  <updater-versionCode>  <updater-versionName> [notes]
+#   tools/publish-release.sh <launcher.apk> <launcher-versionCode> <launcher-versionName> \
+#                            <updater.apk>  <updater-versionCode>  <updater-versionName>
 #
-# Both APKs must already be SIGNED with your release key (tools/sign-release.sh). The key itself never
-# goes anywhere near this script. Needs the GitHub CLI (`gh`), signed in with access to the repo.
+# Both APKs must already be SIGNED with your release key (tools/sign-release.sh); the key never comes
+# near this script. Run it from a clone of the repo that can push to GitHub.
 #
-# Creates GitHub release <tag> with three files:
-#   NorthEast-<version>.apk, NorthEast-Updater-<version>.apk, northeast-updates.txt (the list TVs read).
+# It replaces the contents of the `updates` branch with:
+#   apk/NorthEast-<version>.apk, apk/NorthEast-Updater-<version>.apk, northeast-updates.txt
+# and pushes it. TVs read northeast-updates.txt from that branch once a day.
 set -euo pipefail
 
 REPO="brandondonofrio1998-code/NorthEast-Launcher"
-[ $# -ge 7 ] || { sed -n '2,12p' "$0"; exit 1; }
-TAG="$1"; L_APK="$2"; L_CODE="$3"; L_NAME="$4"; U_APK="$5"; U_CODE="$6"; U_NAME="$7"; NOTES="${8:-NorthEast $L_NAME}"
-
+BRANCH="updates"
+[ $# -eq 6 ] || { sed -n '2,13p' "$0"; exit 1; }
+L_APK="$1"; L_CODE="$2"; L_NAME="$3"; U_APK="$4"; U_CODE="$5"; U_NAME="$6"
 for f in "$L_APK" "$U_APK"; do [ -s "$f" ] || { echo "missing $f" >&2; exit 1; }; done
 [[ "$L_CODE" =~ ^[0-9]+$ && "$U_CODE" =~ ^[0-9]+$ ]] || { echo "version codes must be numbers" >&2; exit 1; }
+[[ "$L_NAME" =~ ^[0-9A-Za-z.+_-]+$ && "$U_NAME" =~ ^[0-9A-Za-z.+_-]+$ ]] || { echo "bad version name" >&2; exit 1; }
 
+ROOT=$(git rev-parse --show-toplevel)
 WORK=$(mktemp -d)
-trap 'rm -rf "$WORK"' EXIT
-L_FILE="NorthEast-$L_NAME.apk"
-U_FILE="NorthEast-Updater-$U_NAME.apk"
-cp "$L_APK" "$WORK/$L_FILE"
-cp "$U_APK" "$WORK/$U_FILE"
-BASE="https://github.com/$REPO/releases/download/$TAG"
+cleanup() { git -C "$ROOT" worktree remove --force "$WORK/tree" > /dev/null 2>&1 || true; rm -rf "${WORK:?}"; }
+trap cleanup EXIT
+
+# A worktree of the updates branch (created on first use, with no history from main).
+git -C "$ROOT" fetch -q origin "$BRANCH" 2>/dev/null || true
+if git -C "$ROOT" rev-parse -q --verify "origin/$BRANCH" > /dev/null; then
+  git -C "$ROOT" worktree add -q -B "$BRANCH" "$WORK/tree" "origin/$BRANCH"
+else
+  git -C "$ROOT" worktree add -q --detach "$WORK/tree"
+  git -C "$WORK/tree" checkout -q --orphan "$BRANCH"
+  git -C "$WORK/tree" rm -rq --cached . > /dev/null 2>&1 || true
+fi
+cd "$WORK/tree"
+find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+
+mkdir apk
+L_FILE="apk/NorthEast-$L_NAME.apk"
+U_FILE="apk/NorthEast-Updater-$U_NAME.apk"
+cp "$L_APK" "$L_FILE"
+cp "$U_APK" "$U_FILE"
+BASE="https://raw.githubusercontent.com/$REPO/$BRANCH"
 sha() { sha256sum "$1" | cut -d' ' -f1; }
 {
   echo "northeast-updates-v1"
   echo "# package versionCode versionName sha256 url"
-  echo "com.northeast.launcher $L_CODE $L_NAME $(sha "$WORK/$L_FILE") $BASE/$L_FILE"
-  echo "com.northeast.updater $U_CODE $U_NAME $(sha "$WORK/$U_FILE") $BASE/$U_FILE"
-} > "$WORK/northeast-updates.txt"
-cat "$WORK/northeast-updates.txt"
+  echo "com.northeast.launcher $L_CODE $L_NAME $(sha "$L_FILE") $BASE/$L_FILE"
+  echo "com.northeast.updater $U_CODE $U_NAME $(sha "$U_FILE") $BASE/$U_FILE"
+} > northeast-updates.txt
+cat > README.md <<EOF
+# NorthEast updates
 
-gh release create "$TAG" --repo "$REPO" --title "NorthEast $L_NAME" --notes "$NOTES" \
-  "$WORK/$L_FILE" "$WORK/$U_FILE" "$WORK/northeast-updates.txt"
-echo "==> Published $TAG. TVs pick it up at their next daily check (or: tools/device.sh updater-check)."
+What TVs with NorthEast Updater download, once a day. Published by \`tools/publish-release.sh\`.
+Each APK is signed with the NorthEast release key (certificate SHA-256 \`8c5101d3…719a25\`).
+
+- NorthEast $L_NAME (version code $L_CODE)
+- NorthEast Updater $U_NAME (version code $U_CODE)
+EOF
+cat northeast-updates.txt
+
+git add -A -f .
+git commit -q -m "Release NorthEast $L_NAME, Updater $U_NAME"
+git push -q origin "HEAD:$BRANCH"
+echo "==> Published to the '$BRANCH' branch. TVs pick it up at their next daily check (or: tools/device.sh updater-check)."

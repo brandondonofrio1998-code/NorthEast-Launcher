@@ -8,7 +8,8 @@ import org.junit.Test
 class UpdateManifestTest {
 
     private val sha = "a".repeat(64)
-    private val base = UpdateManifest.ALLOWED_URL_PREFIX
+    private val base = UpdateManifest.ALLOWED_URL_PREFIXES[0]
+    private val releases = UpdateManifest.ALLOWED_URL_PREFIXES[1]
 
     private fun entry(pkg: String, code: Long, name: String = "1.0.$code") =
         UpdateManifest.Entry(pkg, code, name, sha, "${base}v$name/$pkg-$name.apk")
@@ -17,6 +18,17 @@ class UpdateManifestTest {
     fun roundTrips() {
         val entries = listOf(entry(UpdatePlanner.LAUNCHER, 4, "0.10.0"), entry(UpdatePlanner.UPDATER, 1, "1.0.0"))
         assertEquals(entries, UpdateManifest.parse(UpdateManifest.format(entries)))
+    }
+
+    @Test
+    fun acceptsTheUpdatesBranchAndGitHubReleases() {
+        val text = UpdateManifest.HEADER + "\n" +
+            "com.northeast.launcher 4 0.10.0 $sha ${base}apk/NorthEast-0.10.0.apk\n" +
+            "com.northeast.updater 2 1.0.1 $sha ${releases}v0.10.0/NorthEast-Updater-1.0.1.apk\n"
+        assertEquals(2, UpdateManifest.parse(text).size)
+        val otherRepo = UpdateManifest.HEADER + "\ncom.northeast.launcher 4 0.10.0 $sha " +
+            "https://raw.githubusercontent.com/someone-else/NorthEast-Launcher/updates/apk/a.apk"
+        assertThrows(IllegalArgumentException::class.java) { UpdateManifest.parse(otherRepo) }
     }
 
     @Test
