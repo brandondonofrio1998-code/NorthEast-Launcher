@@ -1,4 +1,4 @@
 northeast-updates-v1
 # package versionCode versionName sha256 url
-com.northeast.launcher 4 0.10.0 43f8711d2004199786b133e64a959f339ef7d67fde5e7b856202bcaaa36d91e1 https://raw.githubusercontent.com/brandondonofrio1998-code/NorthEast-Launcher/updates/apk/NorthEast-0.10.0.apk
+com.northeast.launcher 5 0.10.1 fe64d0083666ed6273a17fc5bd8aa0579683a5f761c0a3207837b5d66fea1214 https://raw.githubusercontent.com/brandondonofrio1998-code/NorthEast-Launcher/updates/apk/NorthEast-0.10.1.apk
 com.northeast.updater 2 1.0.1 7d582c91557d1d27e3d18ca9eacc2206504a89ae013b3a3d7ea26fa79b58e09e https://raw.githubusercontent.com/brandondonofrio1998-code/NorthEast-Launcher/updates/apk/NorthEast-Updater-1.0.1.apk
