@@ -1,7 +1,10 @@
 name: Debug APK in log (manual)
 
-# Builds the debug APK and prints it into the job log as base64, for environments that can read
-# CI logs but can't download artifacts. Run by hand: Actions → "Debug APK in log" → Run workflow.
+# Builds APKs and prints them into the job log as base64, for environments that can read CI logs but
+# can't download artifacts. Run by hand: Actions → "Debug APK in log" → Run workflow.
+#
+# Also prints the unsigned release APK and the SDK's apksigner.jar, so a release can be signed on a
+# computer without the Android SDK (tools/sign-release.sh). The signing key never comes near CI.
 on:
   workflow_dispatch:
 
@@ -20,13 +23,18 @@ jobs:
           java-version: "17"
       - uses: gradle/actions/setup-gradle@v4
       - name: Build and test
-        run: ./gradlew testDebugUnitTest assembleDebug assembleProfile
-      - name: Print APK
+        run: ./gradlew testDebugUnitTest assembleDebug assembleProfile assembleRelease
+      - name: Print APKs and apksigner
         run: |
-          for APK in app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/profile/app-profile.apk; do
-            NAME=$(basename "$APK")
-            sha256sum "$APK"
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          echo "build-tools: $BT"
+          for F in app/build/outputs/apk/debug/app-debug.apk \
+                   app/build/outputs/apk/profile/app-profile.apk \
+                   app/build/outputs/apk/release/app-release-unsigned.apk \
+                   "$BT/lib/apksigner.jar"; do
+            NAME=$(basename "$F")
+            sha256sum "$F"
             echo "=====BEGIN $NAME"
-            base64 -w 2000 "$APK"
+            base64 -w 2000 "$F"
             echo "=====END $NAME"
           done
