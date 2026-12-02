@@ -6,7 +6,8 @@
 #   tools/sign-release.sh new-key  [keys-dir]                   create a key + keystore.properties (once)
 #   tools/sign-release.sh sign     <unsigned.apk> <out.apk>     sign with keystore.properties
 #
-# Environment: KEYSTORE_PROPERTIES (default ./keystore.properties), APKSIGNER (default ./apksigner.jar).
+# Environment: KEYSTORE_PROPERTIES (default ./keystore.properties), APKSIGNER (default ./apksigner.jar),
+# KEYSTORE_FILE (overrides storeFile, e.g. when the folder is mounted at another path).
 # The password is generated locally and written only to keystore.properties: it is never printed.
 # Never commit keystore.properties or the .jks file (both are git-ignored).
 set -euo pipefail
@@ -49,10 +50,10 @@ case "${1:-}" in
     [ -f "$PROPS" ] || { echo "!! $PROPS not found. Run: $0 new-key" >&2; exit 1; }
     [ -f "$APKSIGNER" ] || { echo "!! apksigner.jar not found at $APKSIGNER" >&2; exit 1; }
     NE_PASS=$(prop storePassword) NE_KEYPASS=$(prop keyPassword) \
-      java -jar "$APKSIGNER" sign --ks "$(prop storeFile)" --ks-key-alias "$(prop keyAlias)" \
+      java -jar "$APKSIGNER" sign --ks "${KEYSTORE_FILE:-$(prop storeFile)}" --ks-key-alias "$(prop keyAlias)" \
         --ks-pass env:NE_PASS --key-pass env:NE_KEYPASS --out "$OUT" "$IN" 2>&1 | grep -v "^Picked up" || true
     [ -s "$OUT" ] || { echo "!! signing failed" >&2; exit 1; }
-    java -jar "$APKSIGNER" verify --print-certs "$OUT" 2>&1 | grep -v "^Picked up" | grep -E "Signer #1 certificate (DN|SHA-256)"
+    java -jar "$APKSIGNER" verify --print-certs "$OUT" 2>&1 | grep -v "^Picked up" | grep -E "certificate (DN|SHA-256 digest)" | sort -u
     echo "==> Signed: $OUT"
     ;;
   *)

@@ -47,16 +47,37 @@ GitHub Actions page.) Open NorthEast from the TV's app list and make sure your a
 tools/device.sh make-default
 ```
 
-This does three things:
+This does four things:
 
 1. sets NorthEast as the preferred home activity (`cmd package set-home-activity`);
 2. on Android 13 and newer, allows "restricted settings" for NorthEast. Without this, Android won't let
    a sideloaded app's accessibility service be turned on;
 3. turns on the **NorthEast Home button** service. It's added to any accessibility services you already
-   use; nothing is replaced.
+   use; nothing is replaced;
+4. grants NorthEast `WRITE_SECURE_SETTINGS` (only possible over ADB). The only thing NorthEast does with it is switch its
+   own Home-button service back on when it opens, if something turned it off. **Force stop** is the
+   usual cause: Android turns off an app's accessibility service when the app is force-stopped. `restore`
+   revokes it first.
+
+To stop the takeover for good, use NorthEast's **Settings → Home button takeover** (or `restore`).
+Switching the service off in the TV's accessibility settings only lasts until NorthEast next opens.
 
 Now open any app and press **Home** on the remote. NorthEast should come up. If the stock home screen
 appears instead, see *Home button still opens Google TV* in [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
+
+### Moving your setup to another install or TV
+
+Pinned apps and settings can be copied between NorthEast installs over ADB, for example from the debug build to the
+release build, or from the living room TV to a new stick:
+
+```bash
+tools/device.sh -s <OLD TV IP>:5555 export-settings > my-setup.txt
+tools/device.sh -s <NEW TV IP>:5555 import-settings my-setup.txt
+```
+
+This only works over ADB. The receiver behind it is protected by the `DUMP` permission, which the adb
+shell has and apps on the TV don't. Apps that aren't installed on the new TV stay in the list but don't
+appear until you install them.
 
 **About the service:** it is an accessibility service because that's the only no-root way an app can
 see the Home button on Google TV. It is configured to receive key presses only. It cannot read the

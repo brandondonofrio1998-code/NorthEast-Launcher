@@ -62,13 +62,8 @@ D="bash ./device.sh -s $TV --package $PKG"
 # 3. Install and set up.
 $D status
 $D install "$APK" || exit 1
-$D make-default
-sleep 4
 
-echo "==> Home-button service check:"
-adb -s "$TV" shell dumpsys accessibility | grep -E "Bound services|Enabled services" | tr -d '\r'
-
-# 4. Measure: cold start (5 runs) and frame times while moving along the app row.
+# 4. Measure (before make-default): cold start (5 runs) and frame times while moving along the app row.
 echo "==> Cold start (ms):"
 for _ in 1 2 3 4 5; do
   adb -s "$TV" shell am force-stop "$PKG"; sleep 1
@@ -82,13 +77,20 @@ echo "==> Frame stats while moving along the row:"
 adb -s "$TV" shell dumpsys gfxinfo "$PKG" | tr -d '\r' | sed -n '/Total frames rendered/,/Number Frame deadline missed/p'
 adb -s "$TV" exec-out screencap -p > northeast-on-tv.png && echo "==> Screenshot saved: northeast-on-tv.png"
 
+# 5. Make it the home screen. This comes after the timing runs on purpose: "am force-stop" (used for
+#    cold-start timing) also switches off an app's accessibility service.
+$D make-default
+sleep 4
+echo "==> Home-button service check:"
+adb -s "$TV" shell dumpsys accessibility | grep -E "Bound services|Enabled services" | tr -d '\r'
+
 echo "==> Device info:"
 adb -s "$TV" shell getprop ro.product.manufacturer | tr -d '\r'
 adb -s "$TV" shell getprop ro.product.model | tr -d '\r'
 adb -s "$TV" shell getprop ro.product.device | tr -d '\r'
 adb -s "$TV" shell 'cat /proc/meminfo | head -1; getprop ro.board.platform; getprop ro.hardware' | tr -d '\r'
 
-# 5. The real test: the Home button on the remote.
+# 6. The real test: the Home button on the remote.
 echo
 echo "=================================================================="
 echo " NOW, WITH THE TV REMOTE:"

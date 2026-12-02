@@ -77,6 +77,8 @@ tools/device.sh install app/build/outputs/apk/release/app-release.apk
 tools/device.sh make-default            # Home button opens NorthEast
 tools/device.sh disable-stock --yes     # optional: stock launcher (and its ads) off
 tools/device.sh restore                 # undo everything
+tools/device.sh export-settings > my-setup.txt   # copy apps + settings to another install/TV
+tools/device.sh import-settings my-setup.txt
 ```
 
 Google TV needs more than picking a launcher in Settings, so step-by-step instructions, safeguards and
@@ -116,7 +118,9 @@ app/src/main/java/com/northeast/launcher/
   ui/                      Compose for TV home screen and app list, woodland theme
   ui/settings/             settings list, arrange, remote test, Home-button setup, PIN pad
 app/src/test/              JUnit tests, run before every commit and in CI
-tools/device.sh            install / make-default / disable-stock / restore over ADB
+tools/device.sh            install / make-default / disable-stock / restore / export- & import-settings over ADB
+tools/sign-release.sh      make a signing key and sign a release APK without the Android SDK
+tools/mac/                 one-command Terminal scripts used on the real TV
 tools/gen_pine_ridge.py    regenerates the backdrop art (see ASSETS.md)
 tools/ci/ui-smoke.sh       the emulator walkthrough CI runs
 keystore.properties.template   copy to keystore.properties for signed releases (git-ignored)

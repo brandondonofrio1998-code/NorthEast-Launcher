@@ -13,6 +13,7 @@ import com.northeast.launcher.apps.AppCatalog
 import com.northeast.launcher.data.PinnedAppsRepository
 import com.northeast.launcher.data.SettingsStore
 import com.northeast.launcher.data.SharedPrefsKeyValueStore
+import com.northeast.launcher.home.HomeButtonService
 import com.northeast.launcher.ui.LauncherApp
 import com.northeast.launcher.ui.LauncherState
 
@@ -64,6 +65,8 @@ class MainActivity : ComponentActivity() {
             ContextCompat.registerReceiver(this, packageReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
             receiverRegistered = true
         }
+        // A "Force stop" of NorthEast switches its Home-button service off. Put it back if ADB allowed us to.
+        if (state.settings.homeTakeover) HomeButtonService.ensureEnabled(this)
         // Catch anything that changed while another app was in front.
         refreshRequests.intValue++
         // Coming back from an app (not the first start): lets "Return to last app" decide focus.

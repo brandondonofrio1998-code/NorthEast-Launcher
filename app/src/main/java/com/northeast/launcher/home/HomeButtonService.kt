@@ -1,10 +1,12 @@
 package com.northeast.launcher.home
 
+import android.Manifest
 import android.accessibilityservice.AccessibilityService
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
+import android.content.pm.PackageManager
 import android.provider.Settings
 import android.util.Log
 import android.view.KeyEvent
@@ -89,6 +91,34 @@ class HomeButtonService : AccessibilityService() {
             ) ?: return false
             val me = component(context)
             return enabled.split(':').any { ComponentName.unflattenFromString(it) == me }
+        }
+
+        /** True when ADB has granted WRITE_SECURE_SETTINGS (tools/device.sh make-default). */
+        fun canSelfEnable(context: Context): Boolean =
+            context.checkSelfPermission(Manifest.permission.WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED
+
+        /**
+         * Turns this service back on if it's off and we're allowed to (a "Force stop" switches it off).
+         * Other accessibility services are kept. Returns true if the service is on afterwards.
+         */
+        fun ensureEnabled(context: Context): Boolean {
+            if (isEnabled(context)) return true
+            if (!canSelfEnable(context)) return false
+            return try {
+                val resolver = context.contentResolver
+                val current = Settings.Secure.getString(resolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES)
+                Settings.Secure.putString(
+                    resolver,
+                    Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES,
+                    EnabledServices.add(current, component(context).flattenToString()),
+                )
+                Settings.Secure.putInt(resolver, Settings.Secure.ACCESSIBILITY_ENABLED, 1)
+                Log.i(TAG, "Home-button service was off; switched it back on")
+                true
+            } catch (e: SecurityException) {
+                Log.w(TAG, "Couldn't switch the Home-button service back on", e)
+                false
+            }
         }
 
         /** The ADB commands that turn the service on, keeping any other accessibility services. */

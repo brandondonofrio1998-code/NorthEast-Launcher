@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -19,6 +20,7 @@ import com.northeast.launcher.apps.LaunchableApp
 import com.northeast.launcher.data.AppKey
 import com.northeast.launcher.data.HomePressAction
 import com.northeast.launcher.data.HomeRules
+import com.northeast.launcher.transfer.ImportSignal
 import com.northeast.launcher.ui.settings.ArrangeDialog
 import com.northeast.launcher.ui.settings.HomeButtonDialog
 import com.northeast.launcher.ui.settings.PinSetDialog
@@ -73,6 +75,10 @@ fun LauncherApp(
     }
 
     LaunchedEffect(refreshRequests) { state.refresh() }
+
+    // Settings imported over ADB while the launcher is running: show them straight away.
+    val imports by ImportSignal.imports.collectAsState()
+    LaunchedEffect(imports) { if (imports > 0) state.reloadFromStorage() }
 
     // Home pressed while we're already in front: drop back to a clean home screen.
     LaunchedEffect(homePresses) {

@@ -7,6 +7,8 @@
 #   tools/device.sh make-default            # make NorthEast the home screen + turn on the Home-button service
 #   tools/device.sh disable-stock --yes     # OPTIONAL, advanced: turn off the stock launcher (and its ads)
 #   tools/device.sh restore [--uninstall]   # undo everything above
+#   tools/device.sh export-settings > my-setup.txt   # copy pinned apps + settings off the TV
+#   tools/device.sh import-settings my-setup.txt     # ...and onto this (or another) TV
 #
 # Options (before the command):
 #   --package <id>   com.northeast.launcher (release, default) or com.northeast.launcher.debug
@@ -38,7 +40,7 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --package) PKG="$2"; shift 2 ;;
     -s) ADB=(adb -s "$2"); shift 2 ;;
-    -h|--help) sed -n '2,17p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,19p' "$0"; exit 0 ;;
     *) break ;;
   esac
 done
@@ -46,6 +48,7 @@ CMD="${1:-status}"; shift || true
 
 ACTIVITY="$PKG/com.northeast.launcher.MainActivity"
 SERVICE="$PKG/com.northeast.launcher.home.HomeButtonService"
+RECEIVER="$PKG/com.northeast.launcher.transfer.SettingsTransferReceiver"
 
 need_device() {
   command -v adb > /dev/null || die "adb not found. Install Android SDK Platform-Tools."
@@ -114,6 +117,12 @@ cmd_make_default() {
     sh_ settings put secure accessibility_enabled 1
   fi
 
+  # Lets NorthEast switch its service back on by itself after a "Force stop" (which turns it off).
+  # Revoked again by `restore`. Harmless if the TV refuses it: NorthEast just can't self-repair.
+  if sh_ pm grant "$PKG" android.permission.WRITE_SECURE_SETTINGS 2>&1 | grep -q .; then
+    say "Note: couldn't allow NorthEast to repair its own Home-button service (fine; run make-default after a Force stop)"
+  fi
+
   sh_ am start -n "$ACTIVITY" > /dev/null
   say "Done. Press Home on the remote: NorthEast should open."
   say "If Google TV still opens, see 'Home button still opens Google TV' in docs/TROUBLESHOOTING.md."
@@ -138,6 +147,8 @@ cmd_disable_stock() {
 
 cmd_restore() {
   need_device
+  # First, so NorthEast can't switch its service back on while we undo things.
+  if installed "$PKG"; then sh_ pm revoke "$PKG" android.permission.WRITE_SECURE_SETTINGS > /dev/null 2>&1 || true; fi
   for p in "${STOCK_PACKAGES[@]}"; do
     if installed "$p"; then
       say "Enabling $p"
@@ -178,11 +189,38 @@ cmd_restore() {
   say "If NorthEast is still installed and Android asks which home app to use, pick the stock one."
 }
 
+# Pinned apps + settings, via NorthEast's ADB-only receiver (protected by the DUMP permission, which
+# the adb shell has and ordinary apps don't). The export is one line of URL-safe base64.
+cmd_export_settings() {
+  need_device
+  installed "$PKG" || die "$PKG isn't installed."
+  local out data
+  out=$(sh_ am broadcast -f 32 -n "$RECEIVER" -a "$PKG.EXPORT_SETTINGS")
+  data=$(printf '%s\n' "$out" | sed -n 's/.*data="\([A-Za-z0-9_-]*\)".*/\1/p' | head -1)
+  [ -n "$data" ] || die "export failed (needs NorthEast 0.9.1 or newer): $out"
+  printf '%s\n' "$data"
+}
+
+cmd_import_settings() {
+  need_device
+  installed "$PKG" || die "$PKG isn't installed."
+  local file="${1:-}" data out
+  [ -n "$file" ] && [ -f "$file" ] || die "usage: import-settings <file made by export-settings>"
+  data=$(tr -d ' \r\n' < "$file")
+  [[ "$data" =~ ^[A-Za-z0-9_-]+$ ]] || die "$file doesn't look like a NorthEast settings export"
+  out=$(sh_ am broadcast -f 32 -n "$RECEIVER" -a "$PKG.IMPORT_SETTINGS" --es data "$data")
+  printf '%s\n' "$out" | grep -q 'data="imported' || die "import failed: $out"
+  say "Settings $(printf '%s\n' "$out" | sed -n 's/.*data="\(imported [0-9]*\)".*/\1/p') values into $PKG."
+  say "Apps that aren't installed on this TV are skipped on the home screen until you install them."
+}
+
 case "$CMD" in
   status) cmd_status ;;
   install) cmd_install "$@" ;;
   make-default) cmd_make_default ;;
   disable-stock) cmd_disable_stock "$@" ;;
   restore) cmd_restore "$@" ;;
+  export-settings) cmd_export_settings ;;
+  import-settings) cmd_import_settings "$@" ;;
   *) die "unknown command '$CMD' (try --help)" ;;
 esac

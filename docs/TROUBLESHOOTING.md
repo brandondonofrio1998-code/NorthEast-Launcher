@@ -26,7 +26,14 @@ and app order. If the stock launcher is turned off, run `tools/device.sh restore
 
 **Home button still opens Google TV**
 1. `tools/device.sh status`. Is the Home-button service **ON**? If not, run `tools/device.sh make-default`.
-   Google TV updates sometimes switch accessibility services off.
+   Two things switch it off:
+   - Google TV updates, sometimes.
+   - **Force stop**, always. Android turns off an app's accessibility service when the app is
+     force-stopped, whether from Settings → Apps, `adb shell am force-stop`, or a TV "memory cleaner".
+
+   Since 0.9.1, NorthEast switches the service back on by itself the next time it opens, as long as
+   make-default has granted it permission. So after a force stop, opening NorthEast once from the
+   app list is enough.
 2. In NorthEast: **Settings → Home button takeover** must be **On**.
 3. **Settings → Remote button test**, then press Home. With the service on it should appear as `HOME`
    "via service". If your remote's Home sends something else, that name appears instead: choose

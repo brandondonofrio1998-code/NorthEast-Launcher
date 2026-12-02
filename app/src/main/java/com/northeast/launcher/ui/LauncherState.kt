@@ -78,6 +78,12 @@ class LauncherState(
         loaded = true
     }
 
+    /** Re-reads settings and pins from storage, after an ADB import (tools/device.sh import-settings). */
+    fun reloadFromStorage() {
+        settings = settingsStore.load()
+        repository.load()?.let { pinnedKeys = it }
+    }
+
     fun updateSettings(transform: (LauncherSettings) -> LauncherSettings) {
         val updated = transform(settings)
         if (updated == settings) return
