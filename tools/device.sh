@@ -245,6 +245,9 @@ cmd_install_updater() {
   say "NorthEast's installer: $(sh_ dumpsys package "$PKG" | sed -n 's/.*installerPackageName=\([^ ]*\).*/\1/p' | head -1)"
   # Re-installing restarts NorthEast; opening it lets it switch its Home-button service back on if needed.
   sh_ am start -n "$ACTIVITY" > /dev/null
+  # The updater has no screen, so Android files it as "never used", and jobs from never-used apps don't
+  # run. Mark it used once; over the following days it settles into "rare", which still allows one daily job.
+  sh_ am set-standby-bucket "$UPDATER" active > /dev/null 2>&1 || true
   say "Daily check: $(updater_broadcast SETUP)"
   say "Done. Status any time: tools/device.sh updater-status"
 }

@@ -84,6 +84,23 @@ object BreezeMotion {
         return raw * layer.share
     }
 
+    /**
+     * Lets about every other 60 Hz frame through (~30 fps). The first frame always passes.
+     * (A "last frame" starting at Long.MIN_VALUE overflowed and blocked every frame: see BreezeMotionTest.)
+     */
+    class FrameGate(private val intervalNanos: Long = 33_000_000L) {
+        private var last: Long? = null
+
+        fun pass(nowNanos: Long): Boolean {
+            val previous = last
+            if (previous == null || nowNanos - previous >= intervalNanos) {
+                last = nowNanos
+                return true
+            }
+            return false
+        }
+    }
+
     private fun smooth(x: Float): Float {
         val c = min(max(x, 0f), 1f)
         return c * c * (3f - 2f * c)

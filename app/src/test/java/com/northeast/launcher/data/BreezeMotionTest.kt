@@ -88,4 +88,18 @@ class BreezeMotionTest {
         val skews = BreezeStrength.entries.map { it.skew }
         assertEquals(skews.sorted(), skews)
     }
+
+    @Test
+    fun frameGateLetsTheFirstFrameThroughThenAboutThirtyPerSecond() {
+        // Real frame times are large uptime values; the first must pass (regression: it never did).
+        val gate = BreezeMotion.FrameGate(33_000_000L)
+        val start = 987_654_321_000_000L
+        val vsync = 16_666_667L
+        val passed = (0 until 60).count { gate.pass(start + it * vsync) }
+        assertTrue(gate.toString(), passed in 29..31)
+        val fresh = BreezeMotion.FrameGate()
+        assertTrue(fresh.pass(start))
+        assertTrue(!fresh.pass(start + vsync))
+        assertTrue(fresh.pass(start + 2 * vsync))
+    }
 }

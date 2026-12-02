@@ -35,8 +35,8 @@ android {
         // and most Android/Google TV televisions from 2019 on. See docs/FEASIBILITY.md §5.
         minSdk = 28
         targetSdk = 35
-        versionCode = 4
-        versionName = "0.10.0"
+        versionCode = 5
+        versionName = "0.10.1"
     }
 
     signingConfigs {

@@ -182,15 +182,12 @@ private fun rememberBreezeTime(breeze: BreezeConfig, moving: Boolean): FloatStat
 
 private suspend fun runBreeze(time: MutableFloatState, seconds: Float) {
     val start = withFrameNanos { it }
-    var lastShown = Long.MIN_VALUE
+    val gate = BreezeMotion.FrameGate(BREEZE_FRAME_NANOS)
     while (true) {
         val now = withFrameNanos { it }
         val t = (now - start) / 1_000_000_000f
         if (t >= seconds) return
-        if (now - lastShown >= BREEZE_FRAME_NANOS) {
-            lastShown = now
-            time.floatValue = t
-        }
+        if (gate.pass(now)) time.floatValue = t
     }
 }
 
