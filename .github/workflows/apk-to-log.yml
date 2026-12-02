@@ -20,11 +20,13 @@ jobs:
           java-version: "17"
       - uses: gradle/actions/setup-gradle@v4
       - name: Build and test
-        run: ./gradlew testDebugUnitTest assembleDebug
+        run: ./gradlew testDebugUnitTest assembleDebug assembleProfile
       - name: Print APK
         run: |
-          APK=app/build/outputs/apk/debug/app-debug.apk
-          sha256sum "$APK"
-          echo "=====BEGIN app-debug.apk"
-          base64 -w 2000 "$APK"
-          echo "=====END app-debug.apk"
+          for APK in app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/profile/app-profile.apk; do
+            NAME=$(basename "$APK")
+            sha256sum "$APK"
+            echo "=====BEGIN $NAME"
+            base64 -w 2000 "$APK"
+            echo "=====END $NAME"
+          done

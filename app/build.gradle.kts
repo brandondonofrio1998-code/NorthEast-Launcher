@@ -60,6 +60,15 @@ android {
                 "proguard-rules.pro",
             )
         }
+        // Release-optimized (R8, no debugging) but signed with the debug key, for timing on a real TV
+        // without needing the private release key. Installs alongside the others as ".profile".
+        create("profile") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            applicationIdSuffix = ".profile"
+            versionNameSuffix = "-profile"
+            matchingFallbacks += listOf("release")
+        }
         debug {
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"

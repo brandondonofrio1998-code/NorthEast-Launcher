@@ -4,6 +4,7 @@ import android.accessibilityservice.AccessibilityService
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ApplicationInfo
 import android.provider.Settings
 import android.util.Log
 import android.view.KeyEvent
@@ -24,12 +25,22 @@ class HomeButtonService : AccessibilityService() {
 
     private val settings by lazy { SettingsStore(SharedPrefsKeyValueStore(this)) }
 
+    /** Debug builds log every key the service receives, to diagnose remotes (adb logcat -s NorthEastHome). */
+    private val verbose by lazy { (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0 }
+
     override fun onServiceConnected() {
         super.onServiceConnected()
         Log.i(TAG, "Home-button service connected")
     }
 
     override fun onKeyEvent(event: KeyEvent): Boolean {
+        if (verbose) {
+            Log.d(
+                TAG,
+                "key ${KeyLog.nameOf(event.keyCode)} code=${event.keyCode} scan=${event.scanCode} " +
+                    "action=${event.action} repeat=${event.repeatCount} source=${event.source} device=${event.deviceId}",
+            )
+        }
         if (KeyLog.testing) {
             KeyLog.record(event, viaService = true)
             // Swallow Home during the test so it shows up in the list instead of leaving.
