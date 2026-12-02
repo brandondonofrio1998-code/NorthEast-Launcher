@@ -22,3 +22,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "NorthEast-Launcher"
 include(":app")
+include(":updater")

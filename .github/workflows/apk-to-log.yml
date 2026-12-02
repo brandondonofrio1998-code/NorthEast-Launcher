@@ -27,10 +27,15 @@ jobs:
       - name: Print APKs and apksigner
         run: |
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          # Version codes/names for the update list (tools/publish-release.sh).
+          for M in app/build/outputs/apk/release/output-metadata.json updater/build/outputs/apk/release/output-metadata.json; do
+            echo "=====META $M"; jq -c '{applicationId, versionCode: .elements[0].versionCode, versionName: .elements[0].versionName}' "$M"
+          done
           echo "build-tools: $BT"
           for F in app/build/outputs/apk/debug/app-debug.apk \
                    app/build/outputs/apk/profile/app-profile.apk \
                    app/build/outputs/apk/release/app-release-unsigned.apk \
+                   updater/build/outputs/apk/release/updater-release-unsigned.apk \
                    "$BT/lib/apksigner.jar"; do
             NAME=$(basename "$F")
             sha256sum "$F"

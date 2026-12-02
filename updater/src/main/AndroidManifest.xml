@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- The only NorthEast app with network access. It talks to GitHub and nothing else (Net.kt). -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Needed for the "run when online" condition on the daily job. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Install NorthEast updates. Silent installs also need the UPDATE_PACKAGES permission (Android 12+). -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
+    <!-- Keep the daily check scheduled across reboots. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <!-- Read the installed launcher's version and signature. -->
+    <queries>
+        <package android:name="com.northeast.launcher" />
+    </queries>
+
+    <application
+        android:allowBackup="false"
+        android:label="NorthEast Updater"
+        android:supportsRtl="true">
+
+        <service
+            android:name=".UpdateJobService"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
+        <!-- Re-arms the daily job after a reboot or after the updater updates itself. -->
+        <receiver
+            android:name=".StartupReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".InstallResultReceiver"
+            android:exported="false" />
+
+        <!-- ADB-only controls (setup / check now / status). DUMP is held by the adb shell, not by apps. -->
+        <receiver
+            android:name=".AdbReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP" />
+    </application>
+</manifest>

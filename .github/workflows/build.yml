@@ -42,6 +42,23 @@ jobs:
           done
           ls -l app/build/outputs/apk/*/*.apk
 
+      - name: Verify the updater asks for exactly the permissions it needs
+        run: |
+          AAPT2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
+          ALLOWED="android.permission.ACCESS_NETWORK_STATE
+          android.permission.INTERNET
+          android.permission.RECEIVE_BOOT_COMPLETED
+          android.permission.REQUEST_INSTALL_PACKAGES
+          android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION"
+          for apk in updater/build/outputs/apk/debug/updater-debug.apk updater/build/outputs/apk/release/updater-release-unsigned.apk; do
+            echo "== $apk"
+            "$AAPT2" dump permissions "$apk" | sed -n "s/^uses-permission: name='\([^']*\)'.*/\1/p" | sort > got.txt
+            cat got.txt
+            EXTRA=$(comm -23 got.txt <(printf '%s\n' $ALLOWED | sort))
+            if [ -n "$EXTRA" ]; then echo "::error::Unexpected updater permissions: $EXTRA"; exit 1; fi
+          done
+          ls -l updater/build/outputs/apk/*/*.apk
+
       - name: Make sure no signing secrets are tracked
         run: |
           if git ls-files | grep -E '(^|/)keystore\.properties$|\.(jks|keystore|p12)$'; then

@@ -9,6 +9,8 @@
 #   tools/device.sh restore [--uninstall]   # undo everything above
 #   tools/device.sh export-settings > my-setup.txt   # copy pinned apps + settings off the TV
 #   tools/device.sh import-settings my-setup.txt     # ...and onto this (or another) TV
+#   tools/device.sh install-updater updater.apk      # automatic daily updates (docs/UPDATES.md)
+#   tools/device.sh updater-status | updater-check   # last result / check right now
 #
 # Options (before the command):
 #   --package <id>   com.northeast.launcher (release, default) or com.northeast.launcher.debug
@@ -40,7 +42,7 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --package) PKG="$2"; shift 2 ;;
     -s) ADB=(adb -s "$2"); shift 2 ;;
-    -h|--help) sed -n '2,19p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,21p' "$0"; exit 0 ;;
     *) break ;;
   esac
 done
@@ -49,6 +51,8 @@ CMD="${1:-status}"; shift || true
 ACTIVITY="$PKG/com.northeast.launcher.MainActivity"
 SERVICE="$PKG/com.northeast.launcher.home.HomeButtonService"
 RECEIVER="$PKG/com.northeast.launcher.transfer.SettingsTransferReceiver"
+UPDATER="com.northeast.updater"
+UPDATER_RECEIVER="$UPDATER/.AdbReceiver"
 
 need_device() {
   command -v adb > /dev/null || die "adb not found. Install Android SDK Platform-Tools."
@@ -182,6 +186,10 @@ cmd_restore() {
     say "Uninstalling $PKG"
     "${ADB[@]}" uninstall "$PKG"
   fi
+  if [ "${1:-}" = "--uninstall" ] && installed "$UPDATER"; then
+    say "Uninstalling $UPDATER"
+    "${ADB[@]}" uninstall "$UPDATER"
+  fi
 
   sh_ am start -a android.intent.action.MAIN -c android.intent.category.HOME > /dev/null
   say "Home now resolves to: $(home_resolves_to)"
@@ -214,6 +222,46 @@ cmd_import_settings() {
   say "Apps that aren't installed on this TV are skipped on the home screen until you install them."
 }
 
+updater_broadcast() {
+  sh_ am broadcast -f 32 -n "$UPDATER_RECEIVER" -a "$UPDATER.$1" | sed -n 's/.*data="\(.*\)".*/\1/p'
+}
+
+# The updater is NorthEast's only internet-connected part. For Android to let it install updates without
+# asking, it must be the launcher's "installer of record": we re-install the launcher's own APK (same
+# version, same key, settings kept) naming the updater as its installer.
+cmd_install_updater() {
+  need_device
+  local apk="${1:-}" path out
+  [ -f "$apk" ] || die "usage: install-updater <updater.apk>"
+  installed "$PKG" || die "Install NorthEast first."
+  say "Installing NorthEast Updater"
+  "${ADB[@]}" install -r "$apk" || die "updater install failed"
+  say "Allowing it to install NorthEast updates"
+  sh_ appops set "$UPDATER" REQUEST_INSTALL_PACKAGES allow
+  path=$(sh_ pm path "$PKG" | sed -n 's/^package://p' | head -1)
+  [ -n "$path" ] || die "couldn't find $PKG on the device"
+  out=$(sh_ pm install -r -i "$UPDATER" "$path" 2>&1)
+  printf '%s\n' "$out" | grep -q Success || die "couldn't register the updater as NorthEast's installer: $out"
+  say "NorthEast's installer: $(sh_ dumpsys package "$PKG" | sed -n 's/.*installerPackageName=\([^ ]*\).*/\1/p' | head -1)"
+  # Re-installing restarts NorthEast; opening it lets it switch its Home-button service back on if needed.
+  sh_ am start -n "$ACTIVITY" > /dev/null
+  say "Daily check: $(updater_broadcast SETUP)"
+  say "Done. Status any time: tools/device.sh updater-status"
+}
+
+cmd_updater_status() {
+  need_device
+  installed "$UPDATER" || die "The updater isn't installed (tools/device.sh install-updater <apk>)."
+  say "Updater $(sh_ dumpsys package "$UPDATER" | sed -n 's/.*versionName=//p' | head -1), NorthEast $(sh_ dumpsys package "$PKG" | sed -n 's/.*versionName=//p' | head -1)"
+  say "Last check: $(updater_broadcast STATUS)"
+}
+
+cmd_updater_check() {
+  need_device
+  installed "$UPDATER" || die "The updater isn't installed."
+  say "$(updater_broadcast CHECK_NOW). Result in a minute: tools/device.sh updater-status"
+}
+
 case "$CMD" in
   status) cmd_status ;;
   install) cmd_install "$@" ;;
@@ -222,5 +270,8 @@ case "$CMD" in
   restore) cmd_restore "$@" ;;
   export-settings) cmd_export_settings ;;
   import-settings) cmd_import_settings "$@" ;;
+  install-updater) cmd_install_updater "$@" ;;
+  updater-status) cmd_updater_status ;;
+  updater-check) cmd_updater_check ;;
   *) die "unknown command '$CMD' (try --help)" ;;
 esac
