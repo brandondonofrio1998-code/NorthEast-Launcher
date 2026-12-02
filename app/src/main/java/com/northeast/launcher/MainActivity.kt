@@ -8,6 +8,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.core.content.ContextCompat
 import com.northeast.launcher.apps.AppCatalog
 import com.northeast.launcher.data.PinnedAppsRepository
@@ -24,6 +25,7 @@ class MainActivity : ComponentActivity() {
     private val refreshRequests = mutableIntStateOf(0)
     private val homePresses = mutableIntStateOf(0)
     private val returns = mutableIntStateOf(0)
+    private val resumed = mutableStateOf(false)
 
     /** Installs, uninstalls and updates change the app list; refresh when they happen. */
     private val packageReceiver = object : BroadcastReceiver() {
@@ -48,6 +50,7 @@ class MainActivity : ComponentActivity() {
                 refreshRequests = refreshRequests.intValue,
                 homePresses = homePresses.intValue,
                 returns = returns.intValue,
+                resumed = resumed.value,
             )
         }
     }
@@ -72,6 +75,16 @@ class MainActivity : ComponentActivity() {
         // Coming back from an app (not the first start): lets "Return to last app" decide focus.
         if (startedOnce) returns.intValue++
         startedOnce = true
+    }
+
+    override fun onResume() {
+        super.onResume()
+        resumed.value = true
+    }
+
+    override fun onPause() {
+        resumed.value = false
+        super.onPause()
     }
 
     override fun onStop() {

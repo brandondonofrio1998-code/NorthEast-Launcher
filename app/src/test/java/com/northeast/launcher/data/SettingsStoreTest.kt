@@ -21,6 +21,9 @@ class SettingsStoreTest {
             background = BackgroundStyle.BLACK,
             nightDim = NightDimWindow.TEN_TO_SEVEN,
             dimStrength = DimStrength.STRONG,
+            breezeMode = BreezeMode.CONSTANT,
+            breezeStrength = BreezeStrength.BREEZY,
+            breezeFollowsSeasons = false,
             tileSize = TileSize.LARGE,
             tileArtwork = TileArtwork.BANNER,
             labelMode = LabelMode.ON_FOCUS,
@@ -84,5 +87,13 @@ class SettingsStoreTest {
         assertEquals(Season.STICK, ColorSeason.AUTO.resolve(11))
         assertEquals(Season.WINTER, ColorSeason.AUTO.resolve(1))
         assertEquals(Season.SUMMER, ColorSeason.SUMMER.resolve(11))
+    }
+
+    @Test
+    fun breezeDefaultsAreOccasionalGentleGustsThatFollowTheSeasons() {
+        val d = LauncherSettings()
+        assertEquals(BreezeMode.GUSTS, d.breezeMode)
+        assertEquals(BreezeStrength.GENTLE, d.breezeStrength)
+        assertEquals(true, d.breezeFollowsSeasons)
     }
 }

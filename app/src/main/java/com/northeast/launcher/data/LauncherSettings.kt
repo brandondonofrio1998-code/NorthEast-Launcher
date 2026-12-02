@@ -77,6 +77,9 @@ data class LauncherSettings(
     val background: BackgroundStyle = BackgroundStyle.SPRUCE,
     val nightDim: NightDimWindow = NightDimWindow.OFF,
     val dimStrength: DimStrength = DimStrength.MEDIUM,
+    val breezeMode: BreezeMode = BreezeMode.GUSTS,
+    val breezeStrength: BreezeStrength = BreezeStrength.GENTLE,
+    val breezeFollowsSeasons: Boolean = true,
     // Tiles
     val tileSize: TileSize = TileSize.MEDIUM,
     val tileArtwork: TileArtwork = TileArtwork.ICON_AND_NAME,
@@ -125,6 +128,9 @@ class SettingsStore(private val store: KeyValueStore) {
             background = enumOr("background", d.background),
             nightDim = enumOr("nightDim", d.nightDim),
             dimStrength = enumOr("dimStrength", d.dimStrength),
+            breezeMode = enumOr("breezeMode", d.breezeMode),
+            breezeStrength = enumOr("breezeStrength", d.breezeStrength),
+            breezeFollowsSeasons = boolOr("breezeFollowsSeasons", d.breezeFollowsSeasons),
             tileSize = enumOr("tileSize", d.tileSize),
             tileArtwork = enumOr("tileArtwork", d.tileArtwork),
             labelMode = enumOr("labelMode", d.labelMode),
@@ -160,6 +166,9 @@ class SettingsStore(private val store: KeyValueStore) {
         put("background", s.background.name)
         put("nightDim", s.nightDim.name)
         put("dimStrength", s.dimStrength.name)
+        put("breezeMode", s.breezeMode.name)
+        put("breezeStrength", s.breezeStrength.name)
+        put("breezeFollowsSeasons", s.breezeFollowsSeasons.toString())
         put("tileSize", s.tileSize.name)
         put("tileArtwork", s.tileArtwork.name)
         put("labelMode", s.labelMode.name)

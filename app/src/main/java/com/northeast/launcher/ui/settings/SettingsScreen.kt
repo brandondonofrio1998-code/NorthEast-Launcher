@@ -32,6 +32,8 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.northeast.launcher.data.BackgroundStyle
 import com.northeast.launcher.data.ClockFormat
+import com.northeast.launcher.data.BreezeMode
+import com.northeast.launcher.data.BreezeStrength
 import com.northeast.launcher.data.ColorSeason
 import com.northeast.launcher.data.CornerStyle
 import com.northeast.launcher.data.DimStrength
@@ -110,6 +112,28 @@ fun SettingsScreen(
                         }
                         item {
                             ChoiceRow("Scenery", SceneryMode.entries, s.scenery, { it.label }, { v -> set { it.copy(scenery = v) } })
+                        }
+                        item {
+                            ChoiceRow(
+                                "Breeze", BreezeMode.entries, s.breezeMode, { it.label },
+                                { v -> set { it.copy(breezeMode = v) } },
+                                description = "The pine trees sway in the wind. Occasional gusts come every 30–60 seconds; " +
+                                    "the screen is still in between. Stops while an app is open or the screen is dimmed.",
+                            )
+                        }
+                        item {
+                            ChoiceRow(
+                                "Breeze strength", BreezeStrength.entries, s.breezeStrength, { it.label },
+                                { v -> set { it.copy(breezeStrength = v) } },
+                                description = "How far the treetops lean. A gust plays here shortly after you change it.",
+                            )
+                        }
+                        item {
+                            ToggleRow(
+                                "Breeze follows the seasons", s.breezeFollowsSeasons,
+                                { v -> set { it.copy(breezeFollowsSeasons = v) } },
+                                description = "Slow and heavy in winter, calmer in summer, livelier in fall.",
+                            )
                         }
                         item {
                             ChoiceRow("Background", BackgroundStyle.entries, s.background, { it.label }, { v -> set { it.copy(background = v) } })

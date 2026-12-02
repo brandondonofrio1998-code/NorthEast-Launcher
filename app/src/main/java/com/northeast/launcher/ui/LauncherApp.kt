@@ -1,11 +1,13 @@
 package com.northeast.launcher.ui
 
+import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -18,6 +20,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import com.northeast.launcher.apps.LaunchableApp
 import com.northeast.launcher.data.AppKey
+import com.northeast.launcher.data.BreezeMotion
 import com.northeast.launcher.data.HomePressAction
 import com.northeast.launcher.data.HomeRules
 import com.northeast.launcher.transfer.ImportSignal
@@ -43,6 +46,7 @@ private enum class Overlay { None, Arrange, RemoteTest, HomeButton, SetPin, Unlo
  * @param refreshRequests bumped by the activity on start and when apps are installed/removed.
  * @param homePresses bumped when the Home button is pressed while the launcher is already open.
  * @param returns bumped when the user comes back to the launcher from another app.
+ * @param resumed whether the launcher is in front (the breeze only moves then).
  */
 @Composable
 fun LauncherApp(
@@ -50,6 +54,7 @@ fun LauncherApp(
     refreshRequests: Int,
     homePresses: Int,
     returns: Int,
+    resumed: Boolean = true,
 ) {
     val context = LocalContext.current
     val settings = state.settings
@@ -57,6 +62,11 @@ fun LauncherApp(
     val calendar = remember(now) { Calendar.getInstance().apply { timeInMillis = now } }
     val season = settings.colorSeason.resolve(calendar.get(Calendar.MONTH) + 1)
     val minuteOfDay = calendar.get(Calendar.HOUR_OF_DAY) * 60 + calendar.get(Calendar.MINUTE)
+    val dimmed = HomeRules.isDimmed(settings.nightDim, minuteOfDay)
+    // Respect the TV's "Remove animations" accessibility option. Re-read whenever we come back to the front.
+    val animationsOn = remember(resumed) {
+        Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0f
+    }
 
     var screen by remember { mutableStateOf(Screen.Home) }
     var appsOpenedFromSettings by remember { mutableStateOf(false) }
@@ -107,7 +117,16 @@ fun LauncherApp(
         }
     }
 
-    NorthEastTheme(settings, season) {
+    val feel = BreezeMotion.feel(season, settings.breezeFollowsSeasons)
+    val breeze = BreezeConfig(
+        mode = settings.breezeMode,
+        skew = settings.breezeStrength.skew * feel.amplitude,
+        speed = feel.speed,
+        active = resumed && !dimmed && animationsOn,
+        preview = screen == Screen.Settings,
+    )
+
+    CompositionLocalProvider(LocalBreeze provides breeze) { NorthEastTheme(settings, season) {
         Box(Modifier.fillMaxSize()) {
             when (screen) {
                 Screen.Home -> HomeScreen(
@@ -152,7 +171,7 @@ fun LauncherApp(
             }
 
             // Night dimming: a translucent layer over the launcher only (apps are unaffected).
-            if (HomeRules.isDimmed(settings.nightDim, minuteOfDay)) {
+            if (dimmed) {
                 Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = settings.dimStrength.alpha)))
             }
         }
@@ -188,5 +207,5 @@ fun LauncherApp(
                 onDismiss = { optionsFor = null; focusTarget = app.key.flatten(); focusRequestId++ },
             )
         }
-    }
+    } }
 }
