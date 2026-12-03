@@ -23,6 +23,16 @@
 | Can NorthEast run on it? | **No.** Roku OS is locked (§1). Add a Google TV stick on HDMI. | **Yes, directly.** It's above our minimum (Android 9) and has Google TV's stock launcher (`launcherx`). |
 | Plan | Onn 4K Pro (§4) on an HDMI port; TV set to power on to that input | Install NorthEast; use **level 2** (Home-button takeover) only |
 
+**Update 2026-12-02: the bedroom uses the Google TV Streamer the user already owned**, so no new stick was needed.
+- **Device:** codename `kirkwood`, **Android TV 14** (API 34), build UTTK.260317.003, security patch 2026-04-01, IP 10.0.0.92.
+  - Its remote was lost. Setup and control use the phone's Google TV app.
+  - An RCA RCTSB3B1 universal Bluetooth remote would not pair.
+- **Install:**
+  1. Installed NorthEast 0.10.0 over ADB, ran `make-default`, and imported the living room setup (35 values).
+  2. Installed Updater 1.0.1 with `install-updater`.
+  3. Triggered a check. The updater **silently installed 0.10.1 on Android 14** in about 2 s, with no prompt. The Home-button service stayed on.
+- **Home button:** the takeover works with the phone app's remote. It appears as an input device named `virtual-remote`, and its Home press reaches the accessibility service: log line "Home button (HOME): opening NorthEast".
+
 Notes for the living room TV:
 
 - **Android 12 has no "restricted settings".** That block arrived in Android 13. So the NorthEast Home
